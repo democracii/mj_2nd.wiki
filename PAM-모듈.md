@@ -1,4 +1,4 @@
-### PAM(Pluggable Authentication Modules)
+## PAM(Pluggable Authentication Modules)
 - /lib/security 또는 /usr/lib/security 디렉터리에 해당 라이브러리가 저장 
 - 로그인이나 ftp 등 각종 프로그램 사용 시 PAM을 통해 인증을 처리함
 - 프로그램 개발 시 인증모듈을 별도로 개발하지 않고 플러그인 방식의 PAM 처리함 
@@ -31,7 +31,7 @@
         - pts(pseudo-terminal, 가상터미널) : Telnet, 터미널 등을 통해 접속하는 가상 터미널을 의미
 - /var/log/secure에서 PAM 모듈 로그 확인 가능
 
-### OS별 PAM 설정
+#### OS별 PAM 설정
 - Solaris 
     - /etc/default/login
     - CONSOLE=/dev/console
@@ -43,6 +43,27 @@
     - /etc/securetty
     - console 라인에 # 주석을 붙이지 않으면 콘솔에서만 접속이 가능함
 
-### SSH root 원격 접속 제한 설정
+#### SSH root 원격 접속 제한 설정
 - /etc/ssh/sshd_config
 - PermitRootLogin no 
+
+### 계정 잠금 임계값 설정 
+- 무작위 대입 공격이나 사전 대입 공격 발생 시 암호 입력 실패 횟수 제한
+- 권장 5회 아하
+- pam_tally2.so 또는 pam_tally.so 모듈 이용
+- /etc/pam.d 디렉터리에 있는 system-auth 서비스 설정파일에 아래와 같이 pam_tally2 모듈을 추가함
+    - auth   required  pam_tally2.so deny=5, unlock_time=120
+        - deny = 5 5회이상 패스워드 잠금
+        - unlock_time : 설정된 시간이 지나면 자동 계정 잠금 해제
+    - pam_tally2 -u 계정명 : 로그인 실패 횟수 확인
+    - pam_tally2 -u 계정명 -r : 로그인 실패 횟수 초기화
+    - pam_tally.so 옵션
+        - no_magic_root : root 계정은 패스워드 잠금 설정을 적용하지 않음
+        - reset : 접속 시도 성공 시 실패한 횟수 초기화
+
+### root 계정 su 제한
+- 권한이 없는 일반 계정이 su 명령어를 사용하여 로그인 시도를 하고 패스워드 무작위 대입 공격 등으로 root 권한 취득 할 수 있음
+- pam_wheel.so 모듈 사용
+- usermod -G wheel mj
+    - usermod -G wheel 계정명 명령을 통해 algisa 계정을 wheel 그룹에 추가
+
